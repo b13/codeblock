@@ -1,0 +1,7 @@
+# Deprecated, kept as an upgrade aid for 2.x installations.
+#
+# An existing @import of this file keeps working after the upgrade to 3.0,
+# so the content element does not silently lose its rendering. Assign the
+# "b13/codeblock" site set instead - this file is removed in 4.0.
+
+@import 'EXT:codeblock/Configuration/Sets/codeblock/setup.typoscript'
