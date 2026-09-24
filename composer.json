@@ -22,7 +22,8 @@
 	},
 	"extra": {
 		"typo3/cms": {
-			"extension-key": "codeblock"
+			"extension-key": "codeblock",
+			"version": "3.0.0"
 		}
 	},
 	"support": {
