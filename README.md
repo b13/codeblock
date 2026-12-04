@@ -153,7 +153,7 @@ and a few lines of TypoScript and a Fluid Template.
 This extension adds a content type in the same way we create custom content types for our TYPO3 projects at
 [b13](https://b13.com/?utm_source=codeblock&utm_medium=readme).
 
-[Find more TYPO3 extensions we have developed](https://b13.com/useful-typo3-extensions-from-b13-to-you?utm_source=codeblock&utm_medium=readme)
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=codeblock&utm_medium=readme)
 that help us deliver value in client projects. As part of our work, we focus on
 testing and best practices to ensure long-term performance, reliability, and
 results in all our code.
