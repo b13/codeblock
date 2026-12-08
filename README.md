@@ -145,15 +145,15 @@ As TYPO3 Core, _codeblock_ is licensed under GPL2 or later. See the LICENSE file
 ## Credits
 
 Code Block was created by Andreas Hämmerl and David Steeb and is maintained by
-[b13 GmbH](https://b13.com/?utm_source=codeblock&utm_medium=readme), Stuttgart, Germany.
+[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock), Stuttgart, Germany.
 
 TYPO3 is highly configurable and it is easy to add custom content types to the system using a few lines of TCA
 configuration, a simple PageTS configuration to add the type to the list of elements in the New Content Element Wizard,
 and a few lines of TypoScript and a Fluid Template.
 This extension adds a content type in the same way we create custom content types for our TYPO3 projects at
-[b13](https://b13.com/?utm_source=codeblock&utm_medium=readme).
+[b13](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
-[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=codeblock&utm_medium=readme)
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=codeblock)
 that help us deliver value in client projects. As part of our work, we focus on
 testing and best practices to ensure long-term performance, reliability, and
 results in all our code.
