@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The language list in the element is sorted alphabetically.** It used to
+  follow the order in which highlight.php registers its languages, which made
+  a language hard to find among roughly 190 entries.
 - **Breaking: the extension requires TYPO3 13.4 or 14 and PHP 8.2 or newer.**
   TYPO3 10, 11, and 12 are no longer supported. Installations on those
   versions stay on the 2.x branch, which keeps receiving fixes.

@@ -16,7 +16,7 @@ use Highlight\Highlighter;
 
 /**
  * Populates the "code_language" select field with all languages
- * known to highlight.php plus an "auto detect" entry.
+ * known to highlight.php, sorted alphabetically, plus an "auto detect" entry.
  */
 final class CodeLanguages
 {
@@ -35,7 +35,9 @@ final class CodeLanguages
             'value' => '',
         ];
 
-        foreach ($this->highlighter->listLanguages() as $language) {
+        $languages = $this->highlighter->listLanguages();
+        natcasesort($languages);
+        foreach ($languages as $language) {
             $config['items'][] = [
                 'label' => $language,
                 'value' => $language,
