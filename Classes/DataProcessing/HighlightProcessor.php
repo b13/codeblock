@@ -15,6 +15,7 @@ namespace B13\Codeblock\DataProcessing;
 use Highlight\Highlighter;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
 
@@ -62,8 +63,8 @@ final class HighlightProcessor implements DataProcessorInterface, LoggerAwareInt
         }
 
         if ($highlighted === null) {
-            // Let highlight.php pick the language from all registered ones.
-            $this->highlighter->setAutodetectLanguages($this->highlighter->listLanguages());
+            // Let highlight.php pick the language, from the configured candidates if any.
+            $this->highlighter->setAutodetectLanguages($this->getAutodetectLanguages($cObj, $processorConfiguration));
             $highlighted = $this->highlighter->highlightAuto($source);
         }
 
@@ -74,5 +75,21 @@ final class HighlightProcessor implements DataProcessorInterface, LoggerAwareInt
         ];
 
         return $processedData;
+    }
+
+    /**
+     * Narrowing the candidates down via the "autodetectLanguages" configuration avoids exotic languages winning the
+     * detection over the ones actually in use. Unknown entries are dropped, an empty result falls back to all languages.
+     */
+    private function getAutodetectLanguages(ContentObjectRenderer $cObj, array $processorConfiguration): array
+    {
+        $availableLanguages = $this->highlighter->listLanguages();
+        $configuredLanguages = GeneralUtility::trimExplode(
+            ',',
+            (string)$cObj->stdWrapValue('autodetectLanguages', $processorConfiguration, ''),
+            true
+        );
+
+        return array_values(array_intersect($configuredLanguages, $availableLanguages)) ?: $availableLanguages;
     }
 }

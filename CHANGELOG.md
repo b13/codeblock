@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Automatic detection can be limited to the languages you use.** Set
+  `autodetectLanguages` on the data processor to a comma-separated list, and
+  only those languages compete for a snippet without a chosen language. Unknown
+  names are ignored, an empty list keeps all languages.
 - **The configuration ships as a site set.** Assign `b13/codeblock` to a site
   (*Site Management → Sites → Edit → Sets for this Site*) and the content
   element, its wizard entry, and the TypoScript that renders it are in place.
@@ -65,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The extension icons no longer recolour other icons.** Their colours were
+  set in a `<style>` block with generic class names, which applied to every
+  icon inlined in the backend. They are presentation attributes now.
 - **A stored code language can no longer take the page down with a 500.** The
   column is nullable, so a record can carry `NULL` where the TCA default would
   have written an empty string—and `NULL` was handed straight to the

@@ -10,7 +10,7 @@ JavaScript bundle, no work left for the client.
 The classes on the generated markup are the ones highlight.js produces, so
 every highlight.js stylesheet fits without changes.
 
-We use it for the code snippets on [b13.com](https://b13.com).
+We use it for the code snippets on [b13.com](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
 Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
@@ -55,6 +55,22 @@ on *detect automatically* and highlight.php picks the language from the code
 itself. A language that is stored on a record but no longer registered falls
 back to detection as well, so an element keeps rendering instead of taking the
 page down.
+
+Automatic detection scores the snippet against every language highlight.php
+knows, which means an exotic language can win over the ones you actually
+publish — a short HTML snippet may end up highlighted as `routeros`, for
+example. To avoid that, limit the candidates to the languages relevant for your
+site using the `autodetectLanguages` option of the data processor:
+
+```
+tt_content.codeblock.dataProcessing.1567071612 {
+    autodetectLanguages = bash,css,diff,dockerfile,ini,json,php,scss,sql,typescript,xml,yaml
+}
+```
+
+The value is a comma-separated list of language names as used by highlight.php
+(HTML is covered by `xml`). Unknown names are ignored. If the option is empty
+or missing, all languages are used, which is the default.
 
 ## Using Your Own Fluid Template
 
@@ -110,13 +126,16 @@ the TCA registration since TYPO3 13, so that file had nothing left to do.
 
 GPL-2.0-or-later, in line with TYPO3 Core. See [LICENSE](LICENSE).
 
-## Background
+## Credits
 
 `EXT:codeblock` was written by Andreas Hämmerl and David Steeb in 2019 for
-[b13](https://b13.com) in Stuttgart, Germany. It is a content element built
+[b13](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock) in Stuttgart, Germany. It is a content element built
 the way we build them in client projects: close to the core, with TCA, a
 little TypoScript, and a Fluid template, instead of a content element builder.
 The whole approach is written up in
-[How to Create Custom Content Elements in TYPO3](https://b13.com/knowledge/how-to-create-custom-content-elements-in-typo3).
+[How to Create Custom Content Elements in TYPO3](https://b13.com/knowledge/how-to-create-custom-content-elements-in-typo3?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
-[Explore more TYPO3 extensions from b13](https://b13.com/useful-typo3-extensions-from-b13-to-you).
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=codeblock)
+that help us deliver value in client projects. As part of our work, we focus on
+testing and best practices to ensure long-term performance, reliability, and
+results in all our code.
