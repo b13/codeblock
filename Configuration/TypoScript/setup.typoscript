@@ -1,12 +1,7 @@
-tt_content.codeblock =< lib.contentElement
-tt_content.codeblock {
-    templateName = Codeblock
-    
-    templateRootPaths.0 = EXT:codeblock/Resources/Private/Templates
+# Deprecated, kept as an upgrade aid for 2.x installations.
+#
+# An existing @import of this file keeps working after the upgrade to 3.0,
+# so the content element does not silently lose its rendering. Assign the
+# "b13/codeblock" site set instead - this file is removed in 4.0.
 
-    dataProcessing.1567071612 = B13\Codeblock\DataProcessing\HighlightProcessor
-    dataProcessing.1567071612 {
-        field = bodytext
-        as = bodytext_formatted
-    }
-}
+@import 'EXT:codeblock/Configuration/Sets/codeblock/setup.typoscript'

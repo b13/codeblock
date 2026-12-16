@@ -13,67 +13,67 @@ namespace B13\Codeblock\DataProcessing;
  */
 
 use Highlight\Highlighter;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Frontend\ContentObject\ContentDataProcessor;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
 
 /**
- * This processor passes the given text through highlight.php.
+ * Runs the configured field's value through highlight.php and returns
+ * the rendered HTML plus the detected language for use in Fluid.
  */
-class HighlightProcessor implements DataProcessorInterface
+final class HighlightProcessor implements DataProcessorInterface, LoggerAwareInterface
 {
-    protected ContentDataProcessor $contentDataProcessor;
+    use LoggerAwareTrait;
 
-    public function __construct(ContentDataProcessor $contentDataProcessor)
-    {
-        $this->contentDataProcessor = $contentDataProcessor;
+    public function __construct(
+        private readonly Highlighter $highlighter
+    ) {
     }
 
-    /**
-     * Fetches records from the database as an array
-     *
-     * @param ContentObjectRenderer $cObj The data of the content element or page
-     * @param array $contentObjectConfiguration The configuration of Content Object
-     * @param array $processorConfiguration The configuration of this processor
-     * @param array $processedData Key/value store of processed data (e.g. to be passed to a Fluid View)
-     *
-     * @return array the processed data as key/value store
-     */
-    public function process(ContentObjectRenderer $cObj, array $contentObjectConfiguration, array $processorConfiguration, array $processedData)
-    {
-        $fieldName = $processorConfiguration['field'];
-        $targetVariableName = $cObj->stdWrapValue('as', $processorConfiguration, 'bodytext_formatted');
-        $highlight = GeneralUtility::makeInstance(Highlighter::class);
+    public function process(
+        ContentObjectRenderer $cObj,
+        array $contentObjectConfiguration,
+        array $processorConfiguration,
+        array $processedData
+    ): array {
+        $fieldName = (string)($processorConfiguration['field'] ?? 'bodytext');
+        $targetVariableName = (string)$cObj->stdWrapValue('as', $processorConfiguration, 'bodytext_formatted');
 
-        // The column is nullable, so a record can carry NULL rather than the empty
-        // string the TCA default writes. Normalise before deciding, because "??"
-        // only substitutes for NULL and would send it on to the highlighter.
-        $language = trim((string)($processedData['data']['code_language'] ?? ''));
-        // The source column is nullable as well, and highlight.php expects a string.
+        // Both columns are nullable, so a record can carry NULL where the TCA
+        // default would have written an empty string. Cast before use, because
+        // highlight.php takes neither NULL as a language nor as source code.
         $source = (string)($processedData['data'][$fieldName] ?? '');
+        $language = trim((string)($processedData['data']['code_language'] ?? ''));
 
         $highlighted = null;
         if ($language !== '') {
             try {
-                $highlighted = $highlight->highlight($language, $source);
-            } catch (\DomainException $e) {
-                // The stored language is not registered - it may have been dropped from
-                // the list, or the record may come from an installation that had it.
-                // Detect instead, so a stale value does not take the page down.
-                $highlighted = null;
+                $highlighted = $this->highlighter->highlight($language, $source);
+            } catch (\DomainException) {
+                // The stored language is not registered - it may have been dropped
+                // from the set, or the record may come from an installation that
+                // had it. Detect instead, so a stale value does not end the request.
+                $this->logger?->info(
+                    'Unknown code language "{language}", falling back to auto detection.',
+                    ['language' => $language, 'uid' => $processedData['data']['uid'] ?? null]
+                );
             }
         }
 
-        // Let highlight.php decide which code language to use if "detect automatically" is selected.
         if ($highlighted === null) {
-            $highlight->setAutodetectLanguages($this->getAutodetectLanguages($cObj, $processorConfiguration, $highlight));
-            $highlighted = $highlight->highlightAuto($source);
+            // Let highlight.php pick the language, from the configured candidates if any.
+            $this->highlighter->setAutodetectLanguages($this->getAutodetectLanguages($cObj, $processorConfiguration));
+            $highlighted = $this->highlighter->highlightAuto($source);
         }
 
-        $processedData[$targetVariableName]['code'] = $highlighted->value;
-        $processedData[$targetVariableName]['language'] = $highlighted->language;
-        $processedData[$targetVariableName]['lines'] = preg_split('/\r\n|\r|\n/', $highlighted->value);
+        $processedData[$targetVariableName] = [
+            'code' => $highlighted->value,
+            'language' => $highlighted->language,
+            'lines' => preg_split('/\r\n|\r|\n/', $highlighted->value) ?: [],
+        ];
+
         return $processedData;
     }
 
@@ -81,9 +81,9 @@ class HighlightProcessor implements DataProcessorInterface
      * Narrowing the candidates down via the "autodetectLanguages" configuration avoids exotic languages winning the
      * detection over the ones actually in use. Unknown entries are dropped, an empty result falls back to all languages.
      */
-    protected function getAutodetectLanguages(ContentObjectRenderer $cObj, array $processorConfiguration, Highlighter $highlight): array
+    private function getAutodetectLanguages(ContentObjectRenderer $cObj, array $processorConfiguration): array
     {
-        $availableLanguages = $highlight->listLanguages();
+        $availableLanguages = $this->highlighter->listLanguages();
         $configuredLanguages = GeneralUtility::trimExplode(
             ',',
             (string)$cObj->stdWrapValue('autodetectLanguages', $processorConfiguration, ''),

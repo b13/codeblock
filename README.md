@@ -1,22 +1,58 @@
-# Code Block
+# Code Block for TYPO3—Highlighting on the Server, Not in the Browser
 
-## What does this extension do?
+The Code Block extension (`codeblock`) adds a content type for source code
+snippets. The code is rendered through
+[highlight.php](https://github.com/scrivo/highlight.php) while the page is
+built, so the markup arrives in the browser already highlighted and is cached
+with the content element like any other output. No syntax highlighter in your
+JavaScript bundle, no work left for the client.
 
-Code Block is a TYPO3 extension. It adds a content type to display source code
-processed using `highlight.php` to render code snippets with syntax highlighting.
-The CSS-classes applied are identical to what highlight.js would render, but the
-transformation takes place on the server (instead of the browser when using JS).
+The classes on the generated markup are the ones highlight.js produces, so
+every highlight.js stylesheet fits without changes.
 
-The rendered result is cached like any other content element with the page in
-TYPO3. Using this extension you can skip adding highlight.js to your JS-build.
-This helps reduce the JavaScript size for your website and also allows rendering
-of source code snippets for AMP pages for example.
+We use it for the code snippets on [b13.com](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
+
+## Compatibility
+
+| Code Block | TYPO3              | PHP        |
+| ---------- | ------------------ | ---------- |
+| 3.x        | 13.4 LTS, 14.3 LTS | 8.2+       |
+| 2.x        | 10.4 – 14          | 7.4 – 8.x  |
+
+Version 3 drops TYPO3 10, 11, and 12 and ships its configuration as a site
+set. On an older TYPO3, stay on the 2.x branch.
+
+## Installation
+
+```bash
+composer require b13/codeblock
+vendor/bin/typo3 extension:setup --extension=codeblock
+```
+
+The `code_language` column is created from the TCA definition, so the setup
+call (or *Analyze Database Structure* in the Maintenance module) has to run
+once before the first element is saved.
+
+Then assign the **`b13/codeblock` site set** to your site: *Site Management →
+Sites → Edit → Sets for this Site*. That registers the content element, its
+entry in the New Content Element Wizard, and the TypoScript that renders it.
+Nothing needs to be imported by hand.
+
+To ship the set with your own site package instead, depend on it from your
+set's `config.yaml`:
+
+```yaml
+dependencies:
+  - b13/codeblock
+```
 
 ## Code Languages
 
-The extension supports all code languages that highlight.php supports. These can
-either be specified by choosing a setting inside the content element or
-detected automatically.
+Every language highlight.php knows is offered in the element. Leave the field
+on *detect automatically* and highlight.php picks the language from the code
+itself. A language that is stored on a record but no longer registered falls
+back to detection as well, so an element keeps rendering instead of taking the
+page down.
 
 Automatic detection scores the snippet against every language highlight.php
 knows, which means an exotic language can win over the ones you actually
@@ -34,124 +70,68 @@ The value is a comma-separated list of language names as used by highlight.php
 (HTML is covered by `xml`). Unknown names are ignored. If the option is empty
 or missing, all languages are used, which is the default.
 
-## Installation
+## Using Your Own Fluid Template
 
-Add this extension to your TYPO3 setup. Install using composer: `composer req b13/codeblock`.
+Add a template root path with a higher index than the one the extension sets:
 
-Add the TypoScript to your site extensions setup:
+```typoscript
+tt_content.codeblock.templateRootPaths.10 = EXT:your_site_package/Resources/Private/Templates
+```
 
-`@import 'EXT:codeblock/Configuration/TypoScript/setup.typoscript'`
+The template gets `bodytext_formatted.code` (the highlighted markup),
+`bodytext_formatted.language` (the language that was used), and
+`bodytext_formatted.lines` (the same markup split into lines, for line
+numbers).
 
-Add the PageTS (for adding the element to the New Content Element Wizard):
+### Whitespace and `<f:spaceless>`
 
-`@import 'EXT:codeblock/Configuration/PageTs/PageTs.tsconfig'`
-
-If you want to use your own Fluid Template, add the Template Root Path to the setup like this:
-
-`tt_content.codeblock.templateRootPaths.10 = EXT:your_site_extension/Resources/Private/Contenttypes/Templates`
-
-### A note for Integrators:
-If your Fluid Layout "Default" uses `<f:spaceless>` you should use a custom content type Fluid Template to avoid having
-your frontend tabs/spaces missing for some parts. `Spacelesse` removes spaces between tags, and `highlight.php` can add
-a series of `<span>foo</span> <span>bar</span>` strings that need the spaces between the tags to be readable and make
-sense.
+highlight.php emits markup along the lines of `<span>foo</span> <span>bar</span>`,
+where the spaces between the tags are part of the code being displayed. A
+`Default` layout that wraps its output in `<f:spaceless>` collapses them and
+the snippet becomes unreadable. Either drop `<f:spaceless>` or give the
+content element a layout of its own.
 
 ## Styles
 
-CSS styling needs to be included manually. The classes added to the HTML output
-are generated automatically. Their styling need to be specified in a CSS file
-in order to add a custom styling. E.g. for JetBrain's darcula theme:
+The extension ships no CSS on purpose, so it never fights your design. Pick
+any [highlight.js theme](https://github.com/scrivo/highlight.php/tree/master/styles)
+and include it from your own site package. A minimal dark example:
 
 ```css
-.hljs {
-  display: block;
-  overflow-x: auto;
-  padding: 0.5em;
-  background: #2b2b2b;
-}
-
-.hljs {
-  color: #bababa;
-}
-
-.hljs-strong,
-.hljs-emphasis {
-  color: #a8a8a2;
-}
-
-.hljs-bullet,
-.hljs-quote,
-.hljs-link,
-.hljs-number,
-.hljs-regexp,
-.hljs-literal {
-  color: #6896ba;
-}
-
-.hljs-code,
-.hljs-selector-class {
-  color: #a6e22e;
-}
-
-.hljs-emphasis {
-  font-style: italic;
-}
-
-.hljs-keyword,
-.hljs-selector-tag,
-.hljs-section,
-.hljs-attribute,
-.hljs-name,
-.hljs-variable {
-  color: #cb7832;
-}
-
-.hljs-params {
-  color: #b9b9b9;
-}
-
-.hljs-string {
-  color: #6a8759;
-}
-
-.hljs-subst,
-.hljs-type,
-.hljs-built_in,
-.hljs-builtin-name,
-.hljs-symbol,
-.hljs-selector-id,
-.hljs-selector-attr,
-.hljs-selector-pseudo,
-.hljs-template-tag,
-.hljs-template-variable,
-.hljs-addition {
-  color: #e0c46c;
-}
-
+.hljs              { display: block; overflow-x: auto; padding: 0.5em;
+                     background: #2b2b2b; color: #bababa; }
 .hljs-comment,
 .hljs-deletion,
-.hljs-meta {
-  color: #7f7f7f;
-}
+.hljs-meta         { color: #7f7f7f; }
+.hljs-keyword,
+.hljs-selector-tag { color: #cb7832; }
+.hljs-string       { color: #6a8759; }
 ```
 
-This extension uses `highlight.php` (see https://github.com/scrivo/highlight.php).
-This package includes [a lot of different CSS style themes](https://github.com/scrivo/highlight.php/tree/master/styles) you can use.
+## Upgrading From 2.x
+
+1. Assign the `b13/codeblock` site set to every site that uses the element.
+2. Drop the old `@import` lines for
+   `EXT:codeblock/Configuration/TypoScript/setup.typoscript` and
+   `EXT:codeblock/Configuration/PageTs/PageTs.tsconfig` from your site package.
+
+The TypoScript path still works for one more major release so that an upgrade
+does not leave the element without a template, but it is deprecated and will
+be removed in 4.0. The PageTSconfig file is gone: the wizard entry comes from
+the TCA registration since TYPO3 13, so that file had nothing left to do.
 
 ## License
 
-As TYPO3 Core, _codeblock_ is licensed under GPL2 or later. See the LICENSE file for more details.
+GPL-2.0-or-later, in line with TYPO3 Core. See [LICENSE](LICENSE).
 
 ## Credits
 
-Code Block was created by Andreas Hämmerl and David Steeb and is maintained by
-[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock), Stuttgart, Germany.
-
-TYPO3 is highly configurable and it is easy to add custom content types to the system using a few lines of TCA
-configuration, a simple PageTS configuration to add the type to the list of elements in the New Content Element Wizard,
-and a few lines of TypoScript and a Fluid Template.
-This extension adds a content type in the same way we create custom content types for our TYPO3 projects at
-[b13](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
+`EXT:codeblock` was written by Andreas Hämmerl and David Steeb in 2019 for
+[b13](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock) in Stuttgart, Germany. It is a content element built
+the way we build them in client projects: close to the core, with TCA, a
+little TypoScript, and a Fluid template, instead of a content element builder.
+The whole approach is written up in
+[How to Create Custom Content Elements in TYPO3](https://b13.com/knowledge/how-to-create-custom-content-elements-in-typo3?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
 [Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=codeblock)
 that help us deliver value in client projects. As part of our work, we focus on

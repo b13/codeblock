@@ -7,9 +7,14 @@ services:
     B13\Codeblock\:
         resource: '../Classes/*'
 
+    # highlight.php is a plain Composer package without a service definition of
+    # its own, so the container cannot autowire it into our classes on its own.
+    Highlight\Highlighter: ~
+
+    # DataProcessors are resolved via TypoScript and instantiated by core, so they need public visibility.
     B13\Codeblock\DataProcessing\HighlightProcessor:
         public: true
-    B13\Codeblock\Listener\PageContentPreviewRendering:
-      tags:
-        - name: event.listener
-          identifier: 'b13/codeblock/page-content-preview-rendering'
+
+    # itemsProcFunc callbacks are resolved by class name and need public visibility, too.
+    B13\Codeblock\DataProvider\CodeLanguages:
+        public: true
