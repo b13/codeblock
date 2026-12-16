@@ -18,6 +18,22 @@ The extension supports all code languages that highlight.php supports. These can
 either be specified by choosing a setting inside the content element or
 detected automatically.
 
+Automatic detection scores the snippet against every language highlight.php
+knows, which means an exotic language can win over the ones you actually
+publish — a short HTML snippet may end up highlighted as `routeros`, for
+example. To avoid that, limit the candidates to the languages relevant for your
+site using the `autodetectLanguages` option of the data processor:
+
+```
+tt_content.codeblock.dataProcessing.1567071612 {
+    autodetectLanguages = bash,css,diff,dockerfile,ini,json,php,scss,sql,typescript,xml,yaml
+}
+```
+
+The value is a comma-separated list of language names as used by highlight.php
+(HTML is covered by `xml`). Unknown names are ignored. If the option is empty
+or missing, all languages are used, which is the default.
+
 ## Installation
 
 Add this extension to your TYPO3 setup. Install using composer: `composer req b13/codeblock`.
@@ -126,16 +142,18 @@ This package includes [a lot of different CSS style themes](https://github.com/s
 
 As TYPO3 Core, _codeblock_ is licensed under GPL2 or later. See the LICENSE file for more details.
 
-## Background, Authors & Further Maintenance
+## Credits
+
+Code Block was created by Andreas Hämmerl and David Steeb and is maintained by
+[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock), Stuttgart, Germany.
 
 TYPO3 is highly configurable and it is easy to add custom content types to the system using a few lines of TCA
 configuration, a simple PageTS configuration to add the type to the list of elements in the New Content Element Wizard,
 and a few lines of TypoScript and a Fluid Template.
 This extension adds a content type in the same way we create custom content types for our TYPO3 projects at
-[b13](https://b13.com).
+[b13](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
-`EXT:codeblock` was initially created by Andreas Hämmerl and David Steeb in 2019 for [b13, Stuttgart](https://b13.com). We
-use it to display source code in our blog on [b13.com](https://b13.com), where we have a full-AMP website and do not
-include non-AMP JavaScript files.
-
-[Find more TYPO3 extensions we have developed](https://b13.com/useful-typo3-extensions-from-b13-to-you) that help us deliver value in client projects. As part of the way we work, we focus on testing and best practices to ensure long-term performance, reliability, and results in all our code.
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=codeblock)
+that help us deliver value in client projects. As part of our work, we focus on
+testing and best practices to ensure long-term performance, reliability, and
+results in all our code.
