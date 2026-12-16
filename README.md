@@ -38,6 +38,12 @@ or missing, all languages are used, which is the default.
 
 Add this extension to your TYPO3 setup. Install using composer: `composer req b13/codeblock`.
 
+Code Block works in Composer-based installations only. It depends on
+[highlight.php](https://github.com/scrivo/highlight.php), which Composer
+installs alongside it. The package in the TYPO3 Extension Repository does not
+include that library, so an installation through the Extension Manager in
+classic mode fails as soon as a code element is rendered.
+
 Add the TypoScript to your site extensions setup:
 
 `@import 'EXT:codeblock/Configuration/TypoScript/setup.typoscript'`
