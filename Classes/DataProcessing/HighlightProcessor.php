@@ -46,12 +46,29 @@ class HighlightProcessor implements DataProcessorInterface
         $targetVariableName = $cObj->stdWrapValue('as', $processorConfiguration, 'bodytext_formatted');
         $highlight = GeneralUtility::makeInstance(Highlighter::class);
 
+        // The column is nullable, so a record can carry NULL rather than the empty
+        // string the TCA default writes. Normalise before deciding, because "??"
+        // only substitutes for NULL and would send it on to the highlighter.
+        $language = trim((string)($processedData['data']['code_language'] ?? ''));
+        // The source column is nullable as well, and highlight.php expects a string.
+        $source = (string)($processedData['data'][$fieldName] ?? '');
+
+        $highlighted = null;
+        if ($language !== '') {
+            try {
+                $highlighted = $highlight->highlight($language, $source);
+            } catch (\DomainException $e) {
+                // The stored language is not registered - it may have been dropped from
+                // the list, or the record may come from an installation that had it.
+                // Detect instead, so a stale value does not take the page down.
+                $highlighted = null;
+            }
+        }
+
         // Let highlight.php decide which code language to use if "detect automatically" is selected.
-        if (!($processedData['data']['code_language'] ?? true)) {
+        if ($highlighted === null) {
             $highlight->setAutodetectLanguages($this->getAutodetectLanguages($cObj, $processorConfiguration, $highlight));
-            $highlighted = $highlight->highlightAuto($processedData['data'][$fieldName]);
-        } else {
-            $highlighted = $highlight->highlight($processedData['data']['code_language'], $processedData['data'][$fieldName]);
+            $highlighted = $highlight->highlightAuto($source);
         }
 
         $processedData[$targetVariableName]['code'] = $highlighted->value;
