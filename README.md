@@ -12,8 +12,6 @@ every highlight.js stylesheet fits without changes.
 
 We use it for the code snippets on [b13.com](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=codeblock).
 
-Release notes live in [CHANGELOG.md](CHANGELOG.md).
-
 ## Compatibility
 
 | Code Block | TYPO3           | PHP        |
