@@ -14,10 +14,10 @@ We use it for the code snippets on [b13.com](https://b13.com/?utm_source=readme&
 
 ## Compatibility
 
-| Code Block | TYPO3           | PHP        |
-| ---------- | --------------- | ---------- |
-| 3.x        | 13.4 LTS, 14    | 8.2+       |
-| 2.x        | 10.4 – 14       | 7.4 – 8.x  |
+| Code Block | TYPO3              | PHP        |
+| ---------- | ------------------ | ---------- |
+| 3.x        | 13.4 LTS, 14.3 LTS | 8.2+       |
+| 2.x        | 10.4 – 14          | 7.4 – 8.x  |
 
 Version 3 drops TYPO3 10, 11, and 12 and ships its configuration as a site
 set. On an older TYPO3, stay on the 2.x branch.
