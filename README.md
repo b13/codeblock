@@ -29,6 +29,12 @@ composer require b13/codeblock
 vendor/bin/typo3 extension:setup --extension=codeblock
 ```
 
+Code Block works in Composer-based installations only. It depends on
+[highlight.php](https://github.com/scrivo/highlight.php), which Composer
+installs alongside it. The package in the TYPO3 Extension Repository does not
+include that library, so an installation through the Extension Manager in
+classic mode fails as soon as a code element is rendered.
+
 The `code_language` column is created from the TCA definition, so the setup
 call (or *Analyze Database Structure* in the Maintenance module) has to run
 once before the first element is saved.
