@@ -2,7 +2,7 @@
 	"name": "b13/codeblock",
 	"type": "typo3-cms-extension",
 	"description": "Code Block - Custom content type for displaying source code with syntax highlighting in TYPO3.",
-	"homepage": "https://github.com/b13/codeblock",
+	"homepage": "https://b13.com/typo3-extensions/code-block?utm_source=packagist&utm_medium=referral&utm_campaign=codeblock",
 	"license": ["GPL-2.0-or-later"],
 	"require": {
 		"php": "^8.2",
@@ -27,6 +27,8 @@
 		}
 	},
 	"support": {
-		"issues": "https://github.com/b13/codeblock/issues"
+		"issues": "https://github.com/b13/codeblock/issues",
+		"docs": "https://b13.com/typo3-extensions/code-block?utm_source=packagist&utm_medium=referral&utm_campaign=codeblock",
+		"source": "https://github.com/b13/codeblock"
 	}
 }
